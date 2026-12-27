@@ -6,3 +6,5 @@ instance/
 uploads/
 *.db
 .env
+# Self-hosting: the mounted data folder (videos + database) stays local.
+data/

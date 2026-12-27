@@ -1,0 +1,41 @@
+# Self-host BJJ Video Hosting on your own machine, exposed to the internet
+# with a free Cloudflare Tunnel (custom domain + HTTPS, no port forwarding).
+#
+#   1. Copy .env.example to .env and fill it in.
+#   2. docker compose up -d --build
+#
+# See deploy/home-hosting-windows.md for the full walkthrough.
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Cloudflare terminates HTTPS in front of us, so mark cookies Secure.
+      SESSION_COOKIE_SECURE: "1"
+    volumes:
+      # Your videos + database live in ./data next to this file — easy to
+      # back up. (On Windows this folder appears in the project directory.)
+      - ./data:/data
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Opens an outbound tunnel to Cloudflare and serves your domain over HTTPS.
+  # No inbound ports are opened on your router; your home IP stays hidden.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      web:
+        condition: service_healthy

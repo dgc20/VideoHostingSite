@@ -98,6 +98,22 @@ The suite is offline and uses ffmpeg to generate small sample clips; it
 includes the Phase 0 "Gate 1" check (`tests/test_gate1.py`: ten videos
 ingested end to end through every ingestion path).
 
+## Self-host on your PC (free, with your own domain)
+
+Want the cheapest possible setup? Run the whole site on your own computer and
+put it online at your own domain over HTTPS, using Docker + a free **Cloudflare
+Tunnel** — no cloud bill and no port forwarding. Cost is just a domain
+(~$10–12/yr) plus electricity.
+
+```bash
+cp .env.example .env     # fill in SECRET_KEY and your Cloudflare TUNNEL_TOKEN
+docker compose up -d --build
+```
+
+Trade-off: the site is only up while your PC is on, and playback speed is
+limited by your home upload bandwidth — fine for low traffic. Full
+step-by-step (Windows): [`deploy/home-hosting-windows.md`](deploy/home-hosting-windows.md).
+
 ## Deploy to Azure (one script, push-to-deploy)
 
 Open [Azure Cloud Shell](https://shell.azure.com) (Bash) and run:
