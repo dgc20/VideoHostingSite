@@ -1,0 +1,17 @@
+# Keep the image small and never bake secrets or local data into it.
+.git
+.github
+.gitignore
+.dockerignore
+.env
+data/
+instance/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+tests/
+docs/
+*.md
+pipeline/
