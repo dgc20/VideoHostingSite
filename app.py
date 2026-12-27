@@ -28,6 +28,7 @@ from flask import (
     send_file,
     url_for,
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
 
 import auth
@@ -47,6 +48,10 @@ BELTS = ("white", "blue", "purple", "brown", "black")
 _default_data_dir = "/home/data" if os.path.isdir("/home") and os.access("/home", os.W_OK) else "instance"
 
 app = Flask(__name__)
+# Behind Cloudflare Tunnel (or any reverse proxy) the app is reached over
+# plain HTTP while the browser is on HTTPS. Trust the forwarded scheme/host so
+# Flask knows the request is secure and builds correct https:// URLs.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY", "dev-secret-change-me"),
     MAX_CONTENT_LENGTH=int(os.environ.get("MAX_UPLOAD_MB", "2048")) * 1024 * 1024,
