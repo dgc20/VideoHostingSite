@@ -36,6 +36,10 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+      # QUIC (the default) is frequently throttled/blocked on home and office
+      # networks, which makes the tunnel flap and return intermittent 502s.
+      # http2 uses ordinary HTTPS and is far more reliable from a residence.
+      TUNNEL_TRANSPORT_PROTOCOL: http2
     depends_on:
       web:
         condition: service_healthy
